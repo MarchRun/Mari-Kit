@@ -4,7 +4,7 @@
 
 # MariKit
 
-**Eight browser tools. Files stay in your browser.**
+**Twelve browser tools. Files and text stay in your browser.**
 
 [![Nuxt][nuxt-badge]][nuxt] [![Vue][vue-badge]][vue] [![TypeScript][ts-badge]][ts] [![Tailwind][tw-badge]][tw]
 
@@ -30,10 +30,11 @@
 
 | Area | What you can do |
 | --- | --- |
-| Documents | Merge PDFs, split by page range, reorder / rotate / remove pages |
-| Files | Remove metadata from JPEG, PNG, WebP, SVG, and PDF |
+| Documents | Merge PDFs, split by page range, reorder / rotate / remove pages, convert images / text / CSV / Markdown to PDF and PDF to images or text; straighten document photos into a multi-page PDF |
+| Files | Remove metadata from JPEG, PNG, WebP, SVG, and PDF; compress images by quality or target size; compress PDFs by flattening pages |
 | QR | Generate a PNG, scan an image or a camera frame |
 | Security | Generate passwords, hash text with SHA-256 / 384 / 512 |
+| Text | Count words and characters, estimate reading time, track a word target |
 
 <a id="start"></a>
 

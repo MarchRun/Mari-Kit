@@ -128,10 +128,13 @@
 import type { Component } from 'vue'
 import {
   Files,
+  FileOutput,
+  FileScan,
   FileText,
   Hash,
   KeyRound,
   LayoutGrid,
+  Minimize2,
   QrCode,
   ScanLine,
   Scissors,
@@ -147,7 +150,7 @@ import {
   watch
 } from 'vue'
 
-type ToolCategory = 'documents' | 'files' | 'qr' | 'security'
+type ToolCategory = 'documents' | 'files' | 'qr' | 'security' | 'text'
 type CategoryFilter = 'all' | ToolCategory
 
 interface Tool {
@@ -160,6 +163,14 @@ interface Tool {
 }
 
 const tools: Tool[] = [
+  {
+    title: 'Word Count',
+    description: 'Count words and characters, estimate reading time, and track a word target.',
+    link: '/text/word-count',
+    icon: FileText,
+    category: 'text',
+    categoryLabel: 'Text'
+  },
   {
     title: 'PDF Merger',
     description: 'Combine multiple PDF documents into a single file directly in your browser.',
@@ -185,10 +196,34 @@ const tools: Tool[] = [
     categoryLabel: 'Documents'
   },
   {
+    title: 'PDF Converter',
+    description: 'Convert images, text, CSV, and Markdown to PDF, or turn a PDF into images or text.',
+    link: '/pdf/convert',
+    icon: FileOutput,
+    category: 'documents',
+    categoryLabel: 'Documents'
+  },
+  {
+    title: 'Document Scanner',
+    description: 'Straighten photos of documents, clean them up, and export a multi-page PDF.',
+    link: '/documents/scan',
+    icon: FileScan,
+    category: 'documents',
+    categoryLabel: 'Documents'
+  },
+  {
     title: 'File Metadata Remover',
     description: 'Remove EXIF, document, and editor metadata from JPEG, PNG, WebP, SVG, and PDF files in your browser.',
     link: '/files/metadata',
     icon: FileText,
+    category: 'files',
+    categoryLabel: 'Files'
+  },
+  {
+    title: 'File Compressor',
+    description: 'Shrink JPG, PNG, and WebP images by quality or target size, and compress PDFs by flattening pages.',
+    link: '/files/compress',
+    icon: Minimize2,
     category: 'files',
     categoryLabel: 'Files'
   },
@@ -231,6 +266,7 @@ const categories: Array<{
   label: string
 }> = [
   { value: 'all', label: 'All' },
+  { value: 'text', label: 'Text' },
   { value: 'documents', label: 'Documents' },
   { value: 'files', label: 'Files' },
   { value: 'qr', label: 'QR Codes' },

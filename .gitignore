@@ -32,3 +32,4 @@ coverage
 # Private agent and planning documents
 .agents/
 openspec/
+tests/

@@ -12,7 +12,7 @@ const removeExtension = (fileName: string): string =>
 
 export const getPdfFileName = (
   sourceName = '',
-  action: 'merged' | 'split' | 'organized' | `page-${number}`
+  action: 'merged' | 'split' | 'organized' | 'converted' | 'scanned' | `page-${number}`
 ): string => {
   const stem = sanitizeFileStem(removeExtension(sourceName).replace(/\.pdf$/i, ''))
 
@@ -54,4 +54,12 @@ export const getCleanedFileName = (
   const stem = sanitizeFileStem(removeExtension(sourceName))
 
   return `${stem || 'marikit'}-clean.${extension}`
+}
+
+export const getCompressedFileName = (
+  sourceName: string,
+  extension: string
+): string => {
+  const stem = sanitizeFileStem(removeExtension(sourceName))
+  return `${stem || 'marikit'}-compressed.${extension}`
 }
