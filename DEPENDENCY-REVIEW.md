@@ -1,6 +1,56 @@
 # Dependency advisory review
 
-Reviewed on November 26, 2026, after applying in-range patches, removing test-only dependencies from the public repository, and re-running a clean install. This is a scoped reachability review, not a clean security audit or a finding that the remaining advisories can be ignored.
+Latest review: December 15, 2026. This is a scoped reachability review, not a clean security audit or a finding that the remaining advisories can be ignored.
+
+## December 15, 2026 recheck
+
+### Compatible update implementation
+
+After the read-only review below, the targeted update changed only cross-spawn 7.0.6 → 7.1.2 and terser 5.51.2 → 5.51.4 in package-lock.json. Direct dependency declarations and overrides were unchanged. `npm ci --no-audit --no-fund` succeeded and `npm ls cross-spawn terser --all` showed valid resolutions through the existing parents.
+
+The post-update application audit reports **13 affected packages: 12 moderate, 1 high, and no critical findings**. Cross-spawn and terser are no longer reported. Remaining packages are tar, minimatch, glob, readdir-glob, archiver, nitropack, nuxt, @nuxt/nitro-server, @nuxt/vite-builder, @nuxt/vite-server, @nuxtjs/tailwindcss, tailwind-config-viewer, and replace-in-file. Their parent-range constraints and follow-up work described below still apply; this is not a clean security audit.
+
+The install reported deprecations for inflight, @koa/router, glob 7, and lucide-vue-next, and npm blocked esbuild's install script under the existing allowScripts policy. No script permission was changed.
+
+Post-install verification: private Vitest coverage passed all 14 tests (93.84% lines and 78.30% branches for the selected utilities only); typecheck and the local production build passed. The captured build log contained no warning matches. The generated public directory contains no `.map` files, and the generated server manifest does not list cross-spawn, terser, tar, glob, or minimatch. These checks do not independently verify bundled-code reachability or the deployed Vercel artifact. Browser/device tests were not repeated for this update.
+
+### Pre-update read-only baseline
+
+Read-only checks on Node 24.20.0 and npm 12.2.0:
+
+- `npm audit --json` reported **15 affected packages: 13 moderate, 1 high, and 1 critical**. These are package-level totals, not independent advisory counts.
+- `npm --prefix tests audit --json` reported zero known vulnerabilities for the separate private test lockfile.
+- Installed `cross-spawn@7.0.6` is reached through Nuxt devtools → execa 8.0.1. Execa allows `^7.0.3`; the registry offers 7.1.2. This is a same-major update candidate, not a verified fix until installed and tested.
+- Installed `terser@5.51.2` is reached through Nitro's Rollup plugin and Vite. The registry offers 5.51.4, above the advisory's patched floor of 5.51.3.
+- Installed `tar@7.5.23` is reached through Nitro → @vercel/nft → @mapbox/node-pre-gyp 2.0.3. The latest parent still requires `tar ^7.4.0`, whereas several current advisories require tar 8 or later. An ordinary same-major refresh cannot resolve all of these; no major override was applied.
+- Installed minimatch 10.2.6 and 11.0.9 are affected. The registry offers 11.0.13, but archiver 8 still requires readdir-glob `^3.0.0`, whose minimatch range is on major 10. Readdir-glob 4 moves to minimatch 11 and is outside archiver's declared range.
+- Additional moderate findings now propagate through Tailwind config viewer → replace-in-file → glob 7.2.3. The latest Tailwind module remains 6.14.0. npm's proposed downgrade to 3.3.4 was not applied.
+- Nuxt 4.7.1 is available and this machine's Node version satisfies its engine range, but upgrading Nuxt is not proof that its transitive advisory chains are resolved.
+
+The current local `node-server` build has no public `.map` files. Its generated server manifest does not list cross-spawn, tar, terser, minimatch, or glob. This is limited artifact evidence: it does not establish absence from all bundled code or verify the exact Vercel deployment.
+
+No dependencies, lockfiles, hosting settings, or deployments were changed during this recheck. Next: propose and test same-major cross-spawn/terser updates first, then separately assess the parent upgrades needed for tar and glob chains. Do not use `npm audit fix --force` or suppress the remaining findings.
+
+## December 2, 2026 recheck
+
+`npm audit --json` exited 1 and reported **11 affected packages: 9 moderate, 1 high, and 1 critical**. These are package-level totals, not a count of independent advisory IDs. The November totals below are historical and no longer describe the current lockfile.
+
+| Package/path observed with `npm ls --all` | Severity | Required follow-up |
+| --- | --- | --- |
+| Nuxt devtools → execa → `cross-spawn@7.0.6` | Critical | Review GHSA-ghv9-86vm-4v8m (Windows batch-file command injection); verify a compatible patched resolution. Do not expose the development server or pass untrusted commands/arguments to build tools. |
+| Nitro → @vercel/nft → @mapbox/node-pre-gyp → `tar@7.5.23` | High | Review archive extraction/path traversal and resource-exhaustion advisories; latest registry version is 8.0.5, but parent compatibility must be checked before a major replacement. |
+| Nitro → @rollup/plugin-terser and Vite → `terser@5.51.2` | Moderate | Review GHSA-6jpm-p5cq-9q44; patched range starts at 5.51.3. Check published source maps as part of artifact review. |
+| Nuxt/Nitro → archiver → readdir-glob → minimatch | Moderate | Previous chain remains reported; minimatch also has GHSA-c859-jr93-m5j4. Do not apply npm's suggested Nuxt downgrade blindly. |
+
+Registry inspection found Nuxt 4.7.1 with stable `ofetch ^1.5.1`; its Nitro adapter declares stable `unstorage ^1.17.6`, but still declares `nitropack ^2.14.0`. The prior prerelease dependency concern needs reassessment, not automatic carry-forward. This does not prove an upgrade resolves the audit. Nuxt 4.7.1 requires Node `^22.22.3 || ^24.15.0 || >=26.0.0`.
+
+No dependency, lockfile, hosting setting, or deployment was changed in this recheck. Local `npm run typecheck` and `npm run build` passed with the existing installation. No clean install or private test-suite rerun was performed. The production artifact and its dependency reachability have not been inspected in this session; do not infer runtime safety from these build-tool paths.
+
+- [ ] Test compatible patched resolutions for cross-spawn, tar, and terser, then rerun audit, typecheck, build, and the private suite.
+- [ ] Evaluate Nuxt 4.7.1 in isolation with a supported Node version and inspect the resolved dependency tree.
+- [ ] Inspect the exact Vercel artifact, entry point, and source-map exposure.
+
+## Historical review — November 26, 2026
 
 ## Summary
 
