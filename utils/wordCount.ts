@@ -1,5 +1,8 @@
+export const tokenizeWords = (text: string): string[] =>
+  text.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) ?? []
+
 export function countText(text: string) {
-  const words = text.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) ?? []
+  const words = tokenizeWords(text)
   return {
     words: words.length,
     characters: Array.from(text).length,

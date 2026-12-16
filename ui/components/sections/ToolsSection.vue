@@ -164,9 +164,9 @@ interface Tool {
 
 const tools: Tool[] = [
   {
-    title: 'Word Count',
-    description: 'Count words and characters, estimate reading time, and track a word target.',
-    link: '/text/word-count',
+    title: 'Text Analyzer',
+    description: 'Check word count, sentence length, word frequency, and custom character limits.',
+    link: '/text/analyzer',
     icon: FileText,
     category: 'text',
     categoryLabel: 'Text'

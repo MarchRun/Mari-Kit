@@ -34,7 +34,7 @@
 | Files | Remove metadata from JPEG, PNG, WebP, SVG, and PDF; compress images by quality or target size; compress PDFs by flattening pages |
 | QR | Generate a PNG, scan an image or a camera frame |
 | Security | Generate passwords, hash text with SHA-256 / 384 / 512 |
-| Text | Count words and characters, estimate reading time, track a word target |
+| Text | Analyze word count, reading time, sentence length, and word frequency; track word targets and custom character limits |
 
 <a id="start"></a>
 
